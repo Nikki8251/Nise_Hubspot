@@ -1,0 +1,300 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.page { padding: 1.5rem 0; }
+
+.header { margin-bottom: 1.5rem; }
+.header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.header p { font-size: 13px; color: var(--color-text-secondary); }
+
+.progress-bar-wrap { margin: 1rem 0 1.5rem; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.progress-track { height: 6px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; border: 0.5px solid var(--color-border-tertiary); }
+.progress-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.3s ease; }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.filter-btn { font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover { background: var(--color-background-secondary); }
+.filter-btn.active { background: #E1F5EE; border-color: #5DCAA5; color: #0F6E56; }
+
+.sections { display: flex; flex-direction: column; gap: 10px; }
+
+.section-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.section-card.done-card { border-color: #9FE1CB; }
+
+.section-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; user-select: none; }
+.section-header:hover { background: var(--color-background-secondary); }
+
+.section-num { font-size: 11px; color: var(--color-text-secondary); min-width: 20px; }
+.section-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.section-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+.badge-done { background: #E1F5EE; color: #0F6E56; }
+.badge-partial { background: #FAEEDA; color: #854F0B; }
+.badge-todo { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.badge-priority { background: #FAECE7; color: #993C1D; font-size: 10px; padding: 2px 6px; margin-left: 4px; }
+
+.section-chevron { font-size: 14px; color: var(--color-text-secondary); transition: transform 0.2s; }
+.section-card.open .section-chevron { transform: rotate(180deg); }
+.section-progress-mini { font-size: 11px; color: var(--color-text-secondary); min-width: 36px; text-align: right; }
+
+.section-body { display: none; padding: 0 14px 14px; }
+.section-card.open .section-body { display: block; }
+
+.items-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+
+.checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md); cursor: pointer; transition: background 0.12s; }
+.checklist-item:hover { background: var(--color-background-secondary); }
+.checklist-item.checked { opacity: 0.65; }
+
+.check-box { width: 18px; height: 18px; min-width: 18px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; }
+.checklist-item.checked .check-box { background: #1D9E75; border-color: #1D9E75; }
+.check-icon { display: none; color: white; font-size: 12px; }
+.checklist-item.checked .check-icon { display: block; }
+
+.item-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+.checklist-item.checked .item-text { text-decoration: line-through; color: var(--color-text-secondary); }
+
+.section-desc { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; line-height: 1.5; padding: 8px 10px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+.note-priority { font-size: 11px; color: #854F0B; background: #FAEEDA; padding: 10px 12px; border-radius: var(--border-radius-md); margin-bottom: 1.25rem; line-height: 1.5; }
+</style>
+
+<div class="page">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">NISE HubSpot Account Setup Checklist — 20 sections covering account, domain, compliance, and go-live setup.</h2>
+
+  <div class="header">
+    <h1>NISE HubSpot Setup Checklist</h1>
+    <p>20 sections · Track setup progress before go-live</p>
+  </div>
+
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">Done</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-partial">0</div><div class="stat-label">In progress</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-todo">20</div><div class="stat-label">Not started</div></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Overall completion</span><span id="pct-label">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="note-priority">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i> <strong>Priority first:</strong> Package/account → Sending domain → DKIM/SPF/DMARC → Legal footer → Subscription types → Privacy/unsubscribe → Clean contact list → Email templates → Test list → Internal approval process
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all')">All (20)</button>
+    <button class="filter-btn" onclick="setFilter('todo')">Not started</button>
+    <button class="filter-btn" onclick="setFilter('partial')">In progress</button>
+    <button class="filter-btn" onclick="setFilter('done')">Done</button>
+    <button class="filter-btn" onclick="setFilter('priority')"><i class="ti ti-star" aria-hidden="true"></i> Priority</button>
+  </div>
+
+  <div class="sections" id="sections-container"></div>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id: 1, title: "Account & License Setup", priority: true,
+    desc: "Choose between Marketing Hub Starter (basic email/forms) or Professional (automation, lead nurturing, segmentation). Consider Sales Hub later for CRM pipeline.",
+    items: ["Confirm HubSpot package (Starter vs Professional)", "Identify account owner / billing contact", "Set up billing & payment method", "Confirm subscription start date"]
+  },
+  {
+    id: 2, title: "Basic Account Information", priority: false,
+    desc: "Core company details needed for email footer compliance and HubSpot configuration.",
+    items: ["Brand name: NISE", "Company legal name (for email footer)", "Company address (required for marketing email footer)", "Billing contact email", "Time zone: Australia/Sydney", "Default language: English", "Currency: AUD", "Primary website domain (e.g. nise.com.au)"]
+  },
+  {
+    id: 3, title: "User Access & Permissions", priority: false,
+    desc: "Set up role-based access from day one to prevent data chaos later.",
+    items: ["Super Admin (1–2 people, IT/Admin)", "Marketing Manager role (email, lists, campaigns, reports)", "Content/Designer role (create but not send)", "Compliance/Approver role (review email content)", "Sales/Support role (view contacts only)", "Finance/Billing role (billing only)"]
+  },
+  {
+    id: 4, title: "Domain & Email Sending Setup", priority: true,
+    desc: "NISE needs a dedicated email sending domain. Recommended from email: marketing@nise.com.au (not noreply).",
+    items: ["Confirm marketing sending domain", "Set From email address", "Set Reply-to email (must be a live inbox)", "Configure landing page domain", "Configure tracking domain / links"]
+  },
+  {
+    id: 5, title: "Email Authentication & Deliverability", priority: true,
+    desc: "All DNS work must be done by IT. For new domains, run a warm-up plan — do not send to large lists on day one.",
+    items: ["DKIM record configured", "SPF record configured", "DMARC record configured", "CNAME records set up", "Sending domain verified in HubSpot", "Tracking domain verified", "Reply-to inbox accessible", "Warm-up plan created (W1: internal test → W2: low-risk users → W3: expand → W4: normal sending)"]
+  },
+  {
+    id: 6, title: "Subscription Types", priority: true,
+    desc: "NISE unsubscribes must only affect NISE — not Zero Markets. Set up separately.",
+    items: ["NISE Marketing Updates", "NISE Product Updates", "NISE Events & Webinars", "NISE Promotional Offers", "NISE Newsletter", "NISE Service Notifications (keep separate from marketing)"]
+  },
+  {
+    id: 7, title: "Compliance & Privacy Setup", priority: true,
+    desc: "Required for financial brand. All links must point to NISE-specific pages.",
+    items: ["NISE privacy policy link", "NISE terms & conditions link", "NISE risk warning / disclaimer", "Marketing consent wording finalised", "Cookie banner (if using HubSpot tracking code)", "Email footer: legal entity name", "Email footer: company address", "Unsubscribe link configured", "Manage preferences page set up", "Consent source tracking enabled"]
+  },
+  {
+    id: 8, title: "Contact Database Preparation", priority: true,
+    desc: "Clean the data before importing. Remove duplicates, invalid emails, bounces, and unsubscribes. Tag consent source.",
+    items: ["Define contact properties (name, email, country, language, lead source)", "Add lifecycle stage field", "Add consent status field", "Add consent date field", "Add brand field (NISE)", "Add region field (AU/LATAM/Asia)", "Add product interest field", "Data cleaning: dedup + remove invalid/bounced/unsubscribed", "Mark consent source on all records"]
+  },
+  {
+    id: 9, title: "Lists & Segmentation", priority: false,
+    desc: "Prefix all lists with 'NISE - ' to avoid future mix-ups.",
+    items: ["NISE - All Contacts", "NISE - Marketing Opt-in", "NISE - Unsubscribed", "NISE - Active Leads", "NISE - Customers", "NISE - Event Leads", "NISE - Website Leads", "NISE - High Engagement", "NISE - Dormant Contacts", "NISE - Test List"]
+  },
+  {
+    id: 10, title: "Email Templates", priority: true,
+    desc: "Each template must include: NISE logo, brand colour, header, CTA button style, footer, risk warning, unsubscribe link, social links, website link.",
+    items: ["Newsletter template", "Product update template", "Campaign promo template", "Event invitation template", "Welcome email template", "Re-engagement template", "Compliance notice template"]
+  },
+  {
+    id: 11, title: "Email Footer & Disclaimer", priority: true,
+    desc: "Finance brand standard: every email must include legal entity, address, privacy policy, T&Cs, risk warning, and unsubscribe.",
+    items: ["NISE legal entity name in footer", "Company address in footer", "Contact email in footer", "Website URL in footer", "Privacy policy link", "Terms & conditions link", "Unsubscribe link", "Manage preferences link", "Risk warning / disclaimer text"]
+  },
+  {
+    id: 12, title: "Forms & Landing Pages", priority: false,
+    desc: "All forms must include a consent checkbox — not pre-ticked. User must actively opt in.",
+    items: ["Newsletter signup form (with consent checkbox)", "Contact us form", "Event registration form", "Demo / inquiry form", "Download form", "Landing page template for campaigns"]
+  },
+  {
+    id: 13, title: "Tracking & Analytics", priority: false,
+    desc: "UTM format: utm_source=hubspot | utm_medium=email | utm_campaign=nise_2026_[name]. Campaign naming: NISE | 2026-MM | [Type] | Email.",
+    items: ["HubSpot tracking code installed", "GA4 integration configured", "UTM naming convention defined", "Campaign naming convention defined", "Email performance dashboard set up", "Lead source tracking enabled", "Conversion tracking set up", "Landing page tracking live", "Form submission tracking live"]
+  },
+  {
+    id: 14, title: "Workflow Setup", priority: false,
+    desc: "Only available on Marketing Hub Professional. Starter users: skip and manage manually with lists + scheduled sends.",
+    items: ["Welcome Journey (auto-trigger for new sign-ups)", "Lead Nurturing sequence", "Event Follow-up workflow", "Re-engagement workflow (dormant users)", "Internal Notification (high-quality leads → sales)", "Consent Management automation", "Lifecycle Stage Update automation"]
+  },
+  {
+    id: 15, title: "Internal Review Process", priority: true,
+    desc: "Pre-send checklist for every email: subject line, preview text, sender name, from email, CTA links, UTM, disclaimer, unsubscribe, mobile preview, dark mode preview, test email, correct list, exclusion list.",
+    items: ["Approval flow defined (Draft → Content → Compliance → Design → Test → Approve → Schedule → Review)", "Pre-send checklist created and shared with team", "Assign review roles to team members"]
+  },
+  {
+    id: 16, title: "Suppression & Exclusion Lists", priority: false,
+    desc: "Critical for financial services — some countries/regions may be restricted for specific product promotions.",
+    items: ["Unsubscribed contacts suppressed", "Hard bounced contacts excluded", "No-consent contacts excluded", "Internal/test contacts excluded", "Competitor contacts excluded", "Restricted countries/regions excluded", "Compliance exclusion list set up"]
+  },
+  {
+    id: 17, title: "Reporting Dashboard", priority: false,
+    desc: "Per-campaign review template: objective → audience → content → send time → open rate → CTR → conversion → key learnings → next action.",
+    items: ["Email dashboard created in HubSpot", "Sent, Delivered, Open rate, CTR, CTOR tracked", "Bounce rate, Unsubscribe rate, Spam complaints tracked", "Conversion rate and Leads generated tracked", "Post-campaign review process defined"]
+  },
+  {
+    id: 18, title: "Naming Convention", priority: false,
+    desc: "Lists: NISE - AU - Marketing Opt-in | Emails: NISE | 2026-06-01 | Newsletter | EN | Campaigns: NISE | 2026 Q2 | Product Launch | Workflows: NISE | Welcome Journey | New Leads",
+    items: ["Lists naming convention defined", "Email naming convention defined", "Campaign naming convention defined", "Workflow naming convention defined", "Naming guide shared with team"]
+  },
+  {
+    id: 19, title: "Testing Before Go-live", priority: false,
+    desc: "Do not send to real contacts until all items below are confirmed.",
+    items: ["Sending domain verified", "DKIM/SPF/DMARC passed", "Test email received successfully", "Email footer correct", "Unsubscribe works end-to-end", "Manage preferences works", "Form submission tested", "Contact property updates correctly", "List membership updates correctly", "UTM tracking verified", "Landing page tracking verified", "Mobile display checked", "All links working", "Compliance disclaimer correct"]
+  },
+  {
+    id: 20, title: "Setup Timeline", priority: false,
+    desc: "Day 1–7 foundation, Week 2 first real sends, Week 3 scale and review.",
+    items: ["Day 1: Account created, admins assigned, package confirmed", "Day 2: Company profile, users, permissions configured", "Day 3: Sending domain, DNS, DKIM/SPF/DMARC connected", "Day 4: Subscription types, footer, privacy links set up", "Day 5: Contact properties, lists, test contacts imported", "Day 6: First email templates built", "Day 7: Email, forms, landing pages, tracking tested", "Week 2: First real contact batch imported, small sends started", "Week 3: Deliverability reviewed, campaigns expanded"]
+  }
+];
+
+const state = { checked: {}, open: {}, filter: 'all' };
+
+function getStatus(sectionId) {
+  const section = SECTIONS.find(s => s.id === sectionId);
+  const total = section.items.length;
+  const done = section.items.filter((_, i) => state.checked[`${sectionId}-${i}`]).length;
+  if (done === 0) return 'todo';
+  if (done === total) return 'done';
+  return 'partial';
+}
+
+function updateStats() {
+  let done = 0, partial = 0, todo = 0;
+  SECTIONS.forEach(s => {
+    const st = getStatus(s.id);
+    if (st === 'done') done++;
+    else if (st === 'partial') partial++;
+    else todo++;
+  });
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-partial').textContent = partial;
+  document.getElementById('stat-todo').textContent = todo;
+  const totalItems = SECTIONS.reduce((a, s) => a + s.items.length, 0);
+  const checkedItems = Object.values(state.checked).filter(Boolean).length;
+  const pct = Math.round((checkedItems / totalItems) * 100);
+  document.getElementById('pct-label').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.filter-btn').classList.add('active');
+  render();
+}
+
+function toggleItem(sectionId, itemIdx) {
+  const key = `${sectionId}-${itemIdx}`;
+  state.checked[key] = !state.checked[key];
+  render();
+}
+
+function toggleSection(sectionId) {
+  state.open[sectionId] = !state.open[sectionId];
+  render();
+}
+
+function render() {
+  const container = document.getElementById('sections-container');
+  let html = '';
+  SECTIONS.forEach(section => {
+    const status = getStatus(section.id);
+    if (state.filter === 'todo' && status !== 'todo') return;
+    if (state.filter === 'partial' && status !== 'partial') return;
+    if (state.filter === 'done' && status !== 'done') return;
+    if (state.filter === 'priority' && !section.priority) return;
+
+    const isOpen = state.open[section.id];
+    const total = section.items.length;
+    const done = section.items.filter((_, i) => state.checked[`${section.id}-${i}`]).length;
+
+    let badgeClass = 'badge-todo', badgeText = 'Not started';
+    if (status === 'done') { badgeClass = 'badge-done'; badgeText = 'Done'; }
+    else if (status === 'partial') { badgeClass = 'badge-partial'; badgeText = 'In progress'; }
+
+    html += `<div class="section-card ${isOpen ? 'open' : ''} ${status === 'done' ? 'done-card' : ''}">
+      <div class="section-header" onclick="toggleSection(${section.id})">
+        <span class="section-num">${section.id}</span>
+        <span class="section-title">${section.title}${section.priority ? '<span class="section-badge badge-priority">Priority</span>' : ''}</span>
+        <span class="section-progress-mini">${done}/${total}</span>
+        <span class="section-badge ${badgeClass}">${badgeText}</span>
+        <i class="ti ti-chevron-down section-chevron" aria-hidden="true"></i>
+      </div>
+      <div class="section-body">
+        ${section.desc ? `<div class="section-desc">${section.desc}</div>` : ''}
+        <div class="items-grid">`;
+
+    section.items.forEach((item, idx) => {
+      const isChecked = state.checked[`${section.id}-${idx}`];
+      html += `<div class="checklist-item ${isChecked ? 'checked' : ''}" onclick="toggleItem(${section.id}, ${idx})">
+        <div class="check-box"><i class="ti ti-check check-icon" aria-hidden="true"></i></div>
+        <span class="item-text">${item}</span>
+      </div>`;
+    });
+
+    html += `</div></div></div>`;
+  });
+
+  container.innerHTML = html || '<p style="color:var(--color-text-secondary);font-size:13px;padding:1rem 0">No sections match this filter.</p>';
+  updateStats();
+}
+
+render();
+</script>
